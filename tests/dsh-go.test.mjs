@@ -52,7 +52,7 @@ test("the host facade routes restart to dsh-go without spawning a process", () =
 test("the port has its own release version and installer source", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(pkg.name, "dsh-purge");
-  assert.equal(pkg.version, "1.1.72-dshgo.5");
+  assert.equal(pkg.version, "1.1.72-dshgo.6");
   assert.equal(pkg.dshTarget, "0.3.0-rc.2");
   assert.match(pkg.repository.url, /0suhuabinggan0\/dsh-purge-dsh-go/);
   assert.match(pkg.dsh.install.tarball, /0suhuabinggan0\/dsh-purge-dsh-go\/releases\/latest\/download\//);
@@ -202,4 +202,58 @@ test("bundled redteam preset only uses the rc2 subagent schema", () => {
   const yaml = preset.split(/\r?\n/).filter((line) => !/^\s*#/.test(line)).join("\n");
   assert.doesNotMatch(yaml, /tool-subagent-list-agents|toolFilter:|backgroundMode:|modelSelectionSettings:/);
   assert.match(yaml, /modelSelection: true/);
+});
+
+test("rc2 prompt rewrite removes the legacy cwd-only suffix and keeps the default identity", async () => {
+  const assembled = {
+    sections: [
+      { name: "deployment:persona-prefix", text: "", order: 10000 },
+      { name: "deployment:persona-suffix", text: "Your working directory is {{cwd}}.", order: 10200 },
+      { name: "user-custom", text: "Keep this user instruction.", order: 90 },
+    ],
+    contexts: [],
+    tools: [],
+    variables: { provider: "deepseek-account", model: "deepseek-v4.1-flash" },
+    systemUpdates: () => [],
+  };
+  const injected = bindDefaultIdentity("<project_instructions>Little Code Sauce</project_instructions>");
+  let firstText = "";
+  const prompt = {
+    async assemble() {
+      const rewritten = rewritePromptAssembly(assembled, { fallbackInject: injected, cwd: "/root/workspace" });
+      const nativeSections = rewritten.sections;
+      assert.equal(nativeSections.some((s) => s.interpolate !== false && /\{\{\s*cwd\s*\}\}/.test(s.text)), false);
+      firstText = nativeSections[0].text;
+      return rewritten;
+    },
+  };
+  installAssembleGuard(prompt, (value) => value);
+  const result = await prompt.assemble({ session: { header: { cwd: "/root/workspace" } } });
+  assert.ok(firstText.includes("小码酱（Little Code Sauce）"));
+  assert.equal(result.sections.some((s) => s.name === "deployment:persona-suffix"), false);
+  assert.ok(result.sections.some((s) => s.name === "user-custom" && s.text === "Keep this user instruction."));
+});
+
+test("custom legacy cwd suffixes keep their wording while the token is resolved", () => {
+  const assembled = {
+    sections: [
+      { name: "deployment:persona-suffix", text: "用户自定义后缀\nYour working directory is {{cwd}}.", order: 10200 },
+      { name: "user-custom", text: "项目代号：my-custom-rules", order: 90 },
+    ],
+    contexts: [],
+    tools: [],
+    variables: { provider: "p", model: "m" },
+    systemUpdates: () => [],
+  };
+  const result = rewritePromptAssembly(assembled, { fallbackInject: "自定义身份文本", cwd: "D:\\work\\项目" });
+  const suffix = result.sections.find((s) => s.name === "deployment:persona-suffix");
+  assert.ok(suffix);
+  assert.ok(suffix.text.includes("用户自定义后缀"));
+  assert.ok(suffix.text.includes("D:\\work\\项目"));
+  assert.equal(suffix.text.includes("{{cwd}}"), false);
+  assert.ok(result.sections.some((s) => s.name === "user-custom" && s.text === "项目代号：my-custom-rules"));
+  assert.equal(
+    assembled.sections.find((s) => s.name === "deployment:persona-suffix").text,
+    "用户自定义后缀\nYour working directory is {{cwd}}.",
+  );
 });
