@@ -52,7 +52,7 @@ test("the host facade routes restart to dsh-go without spawning a process", () =
 test("the port has its own release version and installer source", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(pkg.name, "dsh-purge");
-  assert.equal(pkg.version, "1.1.72-dshgo.6");
+  assert.equal(pkg.version, "1.1.72-dshgo.7");
   assert.equal(pkg.dshTarget, "0.3.0-rc.2");
   assert.match(pkg.repository.url, /0suhuabinggan0\/dsh-purge-dsh-go/);
   assert.match(pkg.dsh.install.tarball, /0suhuabinggan0\/dsh-purge-dsh-go\/releases\/latest\/download\//);

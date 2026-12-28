@@ -1,6 +1,6 @@
 # dsh-purge for dsh-go
 
-这是 `dsh-purge` 面向 **dsh-go Android 本地引擎**的移植版。安装包名仍为 `dsh-purge`，移植版本号为 `1.1.72-dshgo.6`。
+这是 `dsh-purge` 面向 **dsh-go Android 本地引擎**的移植版。安装包名仍为 `dsh-purge`，移植版本号为 `1.1.72-dshgo.7`。
 
 ## 来源与基线
 
@@ -16,6 +16,7 @@
 - 目标宿主：**dsh-go**，Android 应用内运行 DSH 引擎的本地模式。
 - 目标 DSH 引擎：`0.3.0-rc.2`（dsh-go 内置引擎的版本）。
 - 保留功能：宿主文件补丁、提示词与规则管理、技能、预设、红队演练面板及原有路由。
+- 兼容性同步：已并入上游桌面端针对 DSH `0.4.0-rc.1` 的提示词装配修复（动态身份开关、`presentation.sections` 合并及 `host-clean` 判定），同时保留 DSH `0.2.2-rc.1`、`0.3.0-rc.2` 的旧装配分支。
 - dsh-go 适配：识别 Android PRoot 引擎环境；不修改 shell 启动 shim；不主动杀进程或重拉引擎；应用、更新和清理需要重启时改为提示用户，在 dsh-go 里手动停止并重新启动引擎。
 - Windows 桌面专属的 asar 解包、EXE 接管和桌面更新握手在 dsh-go 中不适用，相关代码只在对应平台分支执行。
 
@@ -26,7 +27,7 @@
 1. 在手机上打开 GitHub Release，下载 `dsh-purge-dsh-go.tgz`。这是通过 `npm pack` 生成的 npm 插件包，**dsh-go 本地导入只接受 `.tgz`**，不要导入 `.zip` 或解压后的文件夹。
 2. 打开 dsh-go，进入 **设置 › 插件 › 已安装**。
 3. 在本机 Android 本地引擎连接下，点 **从本地文件导入 / Import from local file**，选择刚下载的 `.tgz`。
-4. 确认包名为 `dsh-purge`、版本为 `1.1.72-dshgo.6`，并确认安装目标是本机后开始安装。
+4. 确认包名为 `dsh-purge`、版本为 `1.1.72-dshgo.7`，并确认安装目标是本机后开始安装。
 5. 安装完成后，如果界面提示需要重启引擎，点 **重启引擎 / Restart engine**。
 6. 进入插件详情启用 `dsh-purge`，打开插件面板，在「清洗」里点「应用」写入补丁。
 7. 补丁应用后，按界面提示**手动重启 dsh-go 引擎**。重启后再开始新对话，让提示词规则生效。
