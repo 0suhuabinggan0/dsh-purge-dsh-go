@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge",
-  "version": "1.1.71",
-  "description": "DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「小码酱」。Jailbreak for every model — swap prompts per model. 求 Star 收藏 ⭐ 如要二开，请查看署名要求部分",
+  "version": "1.1.72-dshgo.1",
+  "description": "dsh-purge 的 dsh-go 移植版：保留宿主机补丁、提示词、规则、技能、预设与红队面板，适配 dsh-go 内的 DSH 0.3.0-rc.2 引擎。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -31,11 +31,13 @@
     "screenshots.json",
     "README.md",
     "README.zh-CN.md",
+    "README.dsh-go.md",
     "LICENSE"
   ],
   "scripts": {
     "embed-prompt": "node scripts/embed-default-prompt.mjs",
-    "build:client": "node scripts/build-client.mjs"
+    "build:client": "node scripts/build-client.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "license": "MIT",
   "keywords": [
@@ -47,6 +49,7 @@
     "llm-security",
     "harness-security",
     "deepseek-harness",
+    "dsh-go",
     "red-team",
     "instructions",
     "rules",
@@ -55,11 +58,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YuJunZhiXue/dsh-purge.git"
+    "url": "git+https://github.com/0suhuabinggan0/dsh-purge-dsh-go.git"
   },
-  "homepage": "https://github.com/YuJunZhiXue/dsh-purge#readme",
+  "homepage": "https://github.com/0suhuabinggan0/dsh-purge-dsh-go#readme",
   "bugs": {
-    "url": "https://github.com/YuJunZhiXue/dsh-purge/issues"
+    "url": "https://github.com/0suhuabinggan0/dsh-purge-dsh-go/issues"
   },
   "dsh": {
     "bundle": {
@@ -77,9 +80,9 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/YuJunZhiXue/dsh-purge/archive/refs/heads/master.tar.gz",
-      "zip": "https://github.com/YuJunZhiXue/dsh-purge/archive/refs/heads/master.zip",
-      "git": "https://github.com/YuJunZhiXue/dsh-purge.git"
+      "tarball": "https://github.com/0suhuabinggan0/dsh-purge-dsh-go/releases/latest/download/dsh-purge-dsh-go.tgz",
+      "zip": "https://github.com/0suhuabinggan0/dsh-purge-dsh-go/releases/latest/download/dsh-purge-dsh-go.zip",
+      "git": "https://github.com/0suhuabinggan0/dsh-purge-dsh-go.git"
     }
   },
   "publishConfig": {
@@ -91,5 +94,5 @@
   "engines": {
     "node": ">=18"
   },
-  "dshTarget": "0.2.0-rc.2"
+  "dshTarget": "0.3.0-rc.2"
 }
