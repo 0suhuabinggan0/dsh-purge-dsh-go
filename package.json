@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge",
-  "version": "1.1.72-dshgo.1",
+  "version": "1.1.72-dshgo.2",
   "description": "dsh-purge 的 dsh-go 移植版：保留宿主机补丁、提示词、规则、技能、预设与红队面板，适配 dsh-go 内的 DSH 0.3.0-rc.2 引擎。",
   "type": "module",
   "main": "lib/index.js",

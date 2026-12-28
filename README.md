@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness cybersecurity red-team tool (dsh-purge)</h1>
 
-<p align="center"><strong>Version 1.1.71 upstream · 1.1.72-dshgo.1 port</strong></p>
+<p align="center"><strong>Version 1.1.71 upstream · 1.1.72-dshgo.2 port</strong></p>
 
 > **dsh-go port notice**: This repository carries a port of dsh-purge for the Android **dsh-go** local engine (DSH `0.3.0-rc.2`). See the [dsh-go installation guide](README.dsh-go.md) (Chinese) for phone import, manual engine restart, update and rollback steps. The desktop/web instructions below describe the upstream release and do not apply directly to dsh-go.
 
