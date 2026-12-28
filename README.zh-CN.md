@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Version 1.1.71</strong></p>
 
-> **dsh-go 移植说明**：本仓库当前是面向 Android **dsh-go** 内置 DSH `0.3.0-rc.2` 引擎的移植版（`1.1.72-dshgo.4`）。手机安装、手动重启、更新与回滚请优先阅读 [dsh-go 安装说明](README.dsh-go.md)。下方原版说明中的桌面端/网页版安装与自动重启步骤不适用于 dsh-go。
+> **dsh-go 移植说明**：本仓库当前是面向 Android **dsh-go** 内置 DSH `0.3.0-rc.2` 引擎的移植版（`1.1.72-dshgo.5`）。手机安装、手动重启、更新与回滚请优先阅读 [dsh-go 安装说明](README.dsh-go.md)。下方原版说明中的桌面端/网页版安装与自动重启步骤不适用于 dsh-go。
 
 <p align="center">
   <em>DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「小码酱」。Jailbreak for every model — swap prompts per model. 求 Star 收藏 ⭐ 如要二开，请查看署名要求部分</em>

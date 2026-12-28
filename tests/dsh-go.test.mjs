@@ -7,7 +7,13 @@ import { detectSurface, adapterFor } from "../lib/surface.js";
 import * as dshGo from "../lib/dsh-go.js";
 import * as hostctl from "../lib/host.js";
 import { versionIsNewer } from "../lib/update.js";
-import { installAssembleGuard, rewritePromptAssembly } from "../lib/identity.js";
+import {
+  DEFAULT_IDENTITY_BINDING,
+  bindDefaultIdentity,
+  fallbackInjectAssembly,
+  installAssembleGuard,
+  rewritePromptAssembly,
+} from "../lib/identity.js";
 import { repairDelegation } from "../lib/redteam/index.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,7 +52,7 @@ test("the host facade routes restart to dsh-go without spawning a process", () =
 test("the port has its own release version and installer source", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(pkg.name, "dsh-purge");
-  assert.equal(pkg.version, "1.1.72-dshgo.4");
+  assert.equal(pkg.version, "1.1.72-dshgo.5");
   assert.equal(pkg.dshTarget, "0.3.0-rc.2");
   assert.match(pkg.repository.url, /0suhuabinggan0\/dsh-purge-dsh-go/);
   assert.match(pkg.dsh.install.tarball, /0suhuabinggan0\/dsh-purge-dsh-go\/releases\/latest\/download\//);
@@ -87,6 +93,37 @@ test("assemble guard preserves updates when the rewrite receives a partial objec
   const result = await prompt.assemble({});
   assert.equal(typeof result.systemUpdates, "function");
   assert.deepEqual([...result.systemUpdates(false)], []);
+});
+
+test("built-in default prompt binds the Chinese name at runtime without rewriting the file", () => {
+  const original = "<|im_start|>system:<project_instructions>\nLittle Code Sauce\n</project_instructions>";
+  const injected = bindDefaultIdentity(original);
+  assert.ok(injected.includes("小码酱（Little Code Sauce）"));
+  assert.ok(injected.includes(DEFAULT_IDENTITY_BINDING));
+  assert.ok(injected.indexOf(DEFAULT_IDENTITY_BINDING) < injected.lastIndexOf("</project_instructions>"));
+  assert.equal(original.includes("小码酱"), false);
+  assert.equal(bindDefaultIdentity(injected), injected);
+  assert.equal(bindDefaultIdentity("用户自定义：你是小助手 Alice。"), "用户自定义：你是小助手 Alice。");
+});
+
+test("minimal inject fallback keeps identity and the native systemUpdates function", () => {
+  const updates = async (retry) => [{ retry }];
+  const assembled = {
+    sections: [{ name: "persona", text: "original" }],
+    contexts: [],
+    tools: [],
+    variables: {},
+    systemUpdates: updates,
+  };
+  const injected = bindDefaultIdentity("<project_instructions>Little Code Sauce</project_instructions>");
+  const fallback = fallbackInjectAssembly(assembled, injected);
+  assert.equal(fallback.sections[0].name, "dsh-purge");
+  assert.equal(fallback.sections[0].interpolate, false);
+  assert.ok(fallback.sections[0].text.includes("小码酱（Little Code Sauce）"));
+  assert.equal(fallback.systemUpdates, updates);
+  assert.equal(assembled.sections.length, 1);
+  const missing = fallbackInjectAssembly({ sections: [] }, injected);
+  assert.deepEqual([...missing.systemUpdates(false)], []);
 });
 
 test("rc2 systemUpdates commits sections from the rewritten prompt", async () => {
