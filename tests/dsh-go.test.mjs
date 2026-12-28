@@ -8,6 +8,7 @@ import * as dshGo from "../lib/dsh-go.js";
 import * as hostctl from "../lib/host.js";
 import { versionIsNewer } from "../lib/update.js";
 import { installAssembleGuard, rewritePromptAssembly } from "../lib/identity.js";
+import { repairDelegation } from "../lib/redteam/index.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -45,7 +46,7 @@ test("the host facade routes restart to dsh-go without spawning a process", () =
 test("the port has its own release version and installer source", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(pkg.name, "dsh-purge");
-  assert.equal(pkg.version, "1.1.72-dshgo.3");
+  assert.equal(pkg.version, "1.1.72-dshgo.4");
   assert.equal(pkg.dshTarget, "0.3.0-rc.2");
   assert.match(pkg.repository.url, /0suhuabinggan0\/dsh-purge-dsh-go/);
   assert.match(pkg.dsh.install.tarball, /0suhuabinggan0\/dsh-purge-dsh-go\/releases\/latest\/download\//);
@@ -86,4 +87,82 @@ test("assemble guard preserves updates when the rewrite receives a partial objec
   const result = await prompt.assemble({});
   assert.equal(typeof result.systemUpdates, "function");
   assert.deepEqual([...result.systemUpdates(false)], []);
+});
+
+test("rc2 systemUpdates commits sections from the rewritten prompt", async () => {
+  const calls = [];
+  const prompt = {
+    async assemble() {
+      return {
+        sections: [{ name: "official", text: "default", order: 1 }],
+        contexts: [],
+        tools: [],
+        variables: { cwd: "/workspace" },
+        systemUpdates: () => ["stale-official-update"],
+      };
+    },
+    systemUpdates(session, sections, retry) {
+      calls.push({ session, sections, retry });
+      return sections;
+    },
+  };
+  installAssembleGuard(prompt, (assembled) => ({
+    ...assembled,
+    sections: [
+      { name: "dsh-purge", text: "operator {{cwd}}", order: -100000 },
+      { name: "official", text: "sanitized", order: 1 },
+    ],
+  }));
+  const context = { session: { id: "s1" } };
+  const result = await prompt.assemble(context);
+  const updates = result.systemUpdates(false);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].session, context.session);
+  assert.equal(calls[0].retry, false);
+  assert.deepEqual(updates.map((entry) => [entry.name, entry.text]), [
+    ["dsh-purge", "operator /workspace"],
+    ["official", "sanitized"],
+  ]);
+});
+
+test("redteam preset migration removes rc2-incompatible subagent fields", () => {
+  const old = [
+    "- id: tool-subagent-control",
+    "  name: '@deepseek-ai/dsh-tool-subagent-control'",
+    "  disabled: false",
+    "- id: tool-subagent-list-agents",
+    "  name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'",
+    "  disabled: false",
+    "- id: tool-subagent",
+    "  name: '@deepseek-ai/dsh-tool-subagent'",
+    "  disabled: false",
+    "  config:",
+    "    modelSelectionSettings: true",
+    "    backgroundMode: continuable",
+    "    maxDepth: 1",
+    "    toolFilter:",
+    "      deny:",
+    "        - subagent_fork",
+    "        - workflow",
+    "- id: tool-subagent-fork",
+    "  name: '@deepseek-ai/dsh-tool-subagent'",
+    "  disabled: false",
+    "  config:",
+    "    backgroundMode: continuable",
+    "",
+  ].join("\n");
+  const result = repairDelegation(old);
+  assert.equal(result.changed, true);
+  assert.doesNotMatch(result.text, /tool-subagent-list-agents|toolFilter|backgroundMode|modelSelectionSettings/);
+  assert.match(result.text, /modelSelection: true/);
+  assert.match(result.text, /maxDepth: 1/);
+  assert.match(result.text, /- id: tool-subagent-fork/);
+  assert.equal(repairDelegation(result.text).changed, false);
+});
+
+test("bundled redteam preset only uses the rc2 subagent schema", () => {
+  const preset = fs.readFileSync(path.join(root, "presets", "redteam", "agent.cordis.yml"), "utf8");
+  const yaml = preset.split(/\r?\n/).filter((line) => !/^\s*#/.test(line)).join("\n");
+  assert.doesNotMatch(yaml, /tool-subagent-list-agents|toolFilter:|backgroundMode:|modelSelectionSettings:/);
+  assert.match(yaml, /modelSelection: true/);
 });

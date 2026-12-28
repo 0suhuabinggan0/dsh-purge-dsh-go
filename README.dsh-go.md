@@ -1,6 +1,6 @@
 # dsh-purge for dsh-go
 
-这是 `dsh-purge` 面向 **dsh-go Android 本地引擎**的移植版。安装包名仍为 `dsh-purge`，移植版本号为 `1.1.72-dshgo.3`。
+这是 `dsh-purge` 面向 **dsh-go Android 本地引擎**的移植版。安装包名仍为 `dsh-purge`，移植版本号为 `1.1.72-dshgo.4`。
 
 ## 来源与基线
 
@@ -26,7 +26,7 @@
 1. 在手机上打开 GitHub Release，下载 `dsh-purge-dsh-go.tgz`。这是通过 `npm pack` 生成的 npm 插件包，**dsh-go 本地导入只接受 `.tgz`**，不要导入 `.zip` 或解压后的文件夹。
 2. 打开 dsh-go，进入 **设置 › 插件 › 已安装**。
 3. 在本机 Android 本地引擎连接下，点 **从本地文件导入 / Import from local file**，选择刚下载的 `.tgz`。
-4. 确认包名为 `dsh-purge`、版本为 `1.1.72-dshgo.3`，并确认安装目标是本机后开始安装。
+4. 确认包名为 `dsh-purge`、版本为 `1.1.72-dshgo.4`，并确认安装目标是本机后开始安装。
 5. 安装完成后，如果界面提示需要重启引擎，点 **重启引擎 / Restart engine**。
 6. 进入插件详情启用 `dsh-purge`，打开插件面板，在「清洗」里点「应用」写入补丁。
 7. 补丁应用后，按界面提示**手动重启 dsh-go 引擎**。重启后再开始新对话，让提示词规则生效。
